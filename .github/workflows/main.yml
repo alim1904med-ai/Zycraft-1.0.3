@@ -1,0 +1,55 @@
+
+name: Build Zycraft Windows Installer
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Download source code
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install build dependencies
+        shell: cmd
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyinstaller minecraft-launcher-lib pillow requests certifi
+
+      - name: Build Zycraft launcher
+        shell: cmd
+        run: |
+          call build_exe.bat
+
+      - name: Check launcher
+        shell: powershell
+        run: |
+          if (!(Test-Path "dist\Zycraft.exe")) {
+            throw "Zycraft.exe was not created. Check build_exe.bat"
+          }
+
+      - name: Build Zycraft installer
+        shell: cmd
+        run: |
+          call build_setup.bat
+
+      - name: Check installer
+        shell: powershell
+        run: |
+          if (!(Test-Path "dist\ZycraftSetup.exe")) {
+            throw "ZycraftSetup.exe was not created. Check build_setup.bat"
+          }
+
+      - name: Upload finished installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZycraftSetup-Windows
+          path: dist/ZycraftSetup.exe
+          if-no-files-found: error
