@@ -1,0 +1,19 @@
+ZYCRAFT — AUTOMATIC WINDOWS INSTALLER BUILD
+
+This project includes a GitHub Actions workflow that builds ZycraftSetup.exe
+on a Windows runner. End users do not need Python, BAT files, or build tools.
+
+HOW TO GET THE INSTALLER:
+1. Create a GitHub repository and upload the contents of this folder.
+   Make sure the .github/workflows/build-windows.yml file is included.
+2. On GitHub, open the repository's Actions tab.
+3. Select "Build Zycraft Windows Installer".
+4. Click "Run workflow", then run it on the default branch.
+5. When the workflow finishes successfully, open the run page and download
+   the artifact named "ZycraftSetup-Windows". It contains ZycraftSetup.exe.
+
+For tagged releases (tag names beginning with v), the same build workflow
+also runs automatically.
+
+The installer and launcher must be tested on a Windows machine before
+public distribution. This workflow builds them; it does not certify them.

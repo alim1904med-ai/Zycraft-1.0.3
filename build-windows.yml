@@ -1,0 +1,45 @@
+name: Build Zycraft Windows Installer
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyinstaller minecraft-launcher-lib pillow certifi requests
+
+      - name: Build launcher
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed --name Zycraft --icon "zycraft.ico" --add-data "hero.webp;." --add-data "zycraft_logo.png;." --collect-all minecraft_launcher_lib --collect-all certifi --collect-all requests Zycraft.py
+
+      - name: Stage installer payload
+        run: |
+          New-Item -ItemType Directory -Force -Path "_installer_stage" | Out-Null
+          Copy-Item "dist/Zycraft.exe" "_installer_stage/Zycraft.exe" -Force
+
+      - name: Build setup EXE
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed --name ZycraftSetup --icon "zycraft.ico" --add-data "_installer_stage/Zycraft.exe;." --add-data "zycraft.ico;." --add-data "zycraft_logo.png;." SetupWizard.py
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZycraftSetup-Windows
+          path: dist/ZycraftSetup.exe
+          if-no-files-found: error
+          retention-days: 30
